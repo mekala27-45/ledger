@@ -13,7 +13,7 @@ make setup        # uv sync and the site's npm install
 make fetch        # the public datasets, content hashed into data/external (see data/PROVENANCE.md)
 make pipeline     # generate, ingest, contracts, warehouse, reconcile, metrics, models,
                   # functions, manifest, render, export, site-data
-make check        # lint, types, gates, tests
+make check        # lint, types, gates, tests (the API tests need Postgres, see CONTRIBUTING.md)
 make web          # build the static site into web/out
 ```
 
@@ -66,7 +66,7 @@ gates and attaches the workbook.
 | Dashes, vocabulary | An em or en dash, or a phrase on the filler list | Rewrite the sentence |
 | Identifier scan | Something that looks like a card number, an SSN, or the generator's name in a published file | Find what wrote it; mask it at the source |
 | Bank name | The fictional bank's name matches a real FDIC institution | Choose another name in `config/ledger.yaml` |
-| Coverage | The tests cover under the floor | Add a test that runs the new code, not an exclusion |
+| Coverage | The tests cover under the floor | Add a test that runs the new code, not an exclusion. If the test summary lists skipped API tests, no Postgres was reachable: start one as `CONTRIBUTING.md` shows and run again |
 
 ## When a model fails its gates
 
