@@ -24,7 +24,9 @@ docker run --rm -d --name ledger-test-db -p 127.0.0.1:5433:5432 \
 `trust` lets the default address connect without a password, and the port is
 published on the loopback interface only. `docker stop ledger-test-db` removes the
 container. Without a reachable Postgres the tests that use it are skipped, and
-`make test` then stops at the coverage floor although no test failed.
+`make test` then stops at the coverage floor although no test failed. The CI test
+job sets `LEDGER_REQUIRE_POSTGRES=1`. With it those tests are not skipped: each ends
+in an error that names the address it tried, and the run fails.
 `make lint types gates` does not need the database.
 
 ## Rules the gates enforce

@@ -22,6 +22,7 @@ from ledger_desk.fixtures import sample_stream
 ROOT = Path(__file__).resolve().parents[2]
 TOKEN = "test-token-not-a-secret"
 DEFAULT_URL = "postgresql+psycopg://postgres@127.0.0.1:5433/ledger_test"
+REQUIRE_POSTGRES = "LEDGER_REQUIRE_POSTGRES"
 
 
 def _url() -> str:
@@ -32,15 +33,27 @@ def plain_url(url: str) -> str:
     return url.replace("postgresql+psycopg://", "postgresql://")
 
 
-@pytest.fixture(scope="session")
-def database_url() -> str:
+def reachable_url() -> str:
+    """The test database address, once one connection has shown that it answers.
+
+    With no database the tests that need one are skipped, which suits a machine that
+    has none. Where ``LEDGER_REQUIRE_POSTGRES`` is ``1``, as in the CI test job, each
+    ends in an error instead: a run that declares the database must not pass without them.
+    """
     url = _url()
     try:
         with psycopg.connect(plain_url(url), connect_timeout=3):
             pass
     except psycopg.OperationalError:
+        if os.environ.get(REQUIRE_POSTGRES) == "1":
+            pytest.fail(f"{REQUIRE_POSTGRES}=1 and no Postgres reachable at {url}", pytrace=False)
         pytest.skip(f"no Postgres reachable at {url}")
     return url
+
+
+@pytest.fixture(scope="session")
+def database_url() -> str:
+    return reachable_url()
 
 
 @pytest.fixture()
